@@ -543,8 +543,7 @@
     };
     // ===== 7. OCR MIỄN PHÍ BẰNG GEMINI AI (ƯU TIÊN) HOẶC TESSERACT.JS =====
     const AI_KEY_STORAGE = "fresh_check_date_gemini_key_v1";
-    const DEFAULT_AI_KEY = "AQ.Ab8RN6LtuB83tDRRGwduo-_U4TEmmKjcLb1W5a2qBEEtLbeVdQ"; // Đã gắn cố định cho cả nhóm
-    const savedAiKey = localStorage.getItem(AI_KEY_STORAGE) || DEFAULT_AI_KEY;
+    const savedAiKey = localStorage.getItem(AI_KEY_STORAGE) || "";
     if ($("aiKey")) {
       $("aiKey").value = savedAiKey;
       if (savedAiKey) $("aiKeyMsg").textContent = "✓ Đã lưu Gemini API Key (sẵn sàng dùng AI đọc ảnh).";
@@ -631,7 +630,7 @@
       try {
         const rect = (useCrop && cropRect && cropRect.w > 0.03 && cropRect.h > 0.03) ? cropRect : null;
         const imgDataUrl = cropToDataUrl(rect);
-        const apiKey = (($("aiKey")?.value || "") || localStorage.getItem(AI_KEY_STORAGE) || DEFAULT_AI_KEY).trim();
+        const apiKey = ($("aiKey")?.value || "").trim();
         let text = "";
 
         if (apiKey) {
@@ -801,28 +800,22 @@
     // ===== 10. GỬI KẾT QUẢ QUA ZALO & GOOGLE SHEETS =====
     const ZALO_KEY_STORAGE = "fresh_check_date_zalo_link_v1";
     const GS_KEY_STORAGE = "fresh_check_date_gs_url_v1";
-
-    // Cấu hình mặc định dùng chung cho cả nhóm (có thể sửa trực tiếp trên web nếu cần)
-    const DEFAULT_GS_URL = "https://script.google.com/macros/s/AKfycbzxnNEom8htTsKsrcDegEyUUgMsprbFhJzw2FtnaZHuYLy_pbsa3Hy6_UIaO_xlkzQ8/exec";
-    const DEFAULT_ZALO_URL = ""; // Dán link nhóm Zalo https://zalo.me/g/... vào đây nếu muốn cố định sẵn
-
-    const savedZalo = localStorage.getItem(ZALO_KEY_STORAGE) || DEFAULT_ZALO_URL;
+    const savedZalo = localStorage.getItem(ZALO_KEY_STORAGE) || "";
     if ($("zaloLink")) {
       $("zaloLink").value = savedZalo;
       $("zaloLink").addEventListener("input", () => {
         localStorage.setItem(ZALO_KEY_STORAGE, $("zaloLink").value.trim());
       });
     }
-    const savedGs = localStorage.getItem(GS_KEY_STORAGE) || DEFAULT_GS_URL;
     if ($("gsUrl")) {
-      $("gsUrl").value = savedGs;
+      $("gsUrl").value = localStorage.getItem(GS_KEY_STORAGE) || "";
       $("gsUrl").addEventListener("input", () => {
         localStorage.setItem(GS_KEY_STORAGE, $("gsUrl").value.trim());
       });
     }
 
     async function syncToGoogleSheet(rec) {
-      const url = (($("gsUrl")?.value || "") || localStorage.getItem(GS_KEY_STORAGE) || DEFAULT_GS_URL).trim();
+      const url = (($("gsUrl")?.value || "") || localStorage.getItem(GS_KEY_STORAGE) || "").trim();
       if (!url) return false;
       try {
         await fetch(url, {
@@ -854,7 +847,7 @@
 
     async function shareToZalo(rec) {
       const text = buildZaloReport(rec);
-      const groupUrl = (($("zaloLink")?.value || "") || localStorage.getItem(ZALO_KEY_STORAGE) || DEFAULT_ZALO_URL).trim();
+      const groupUrl = (($("zaloLink")?.value || "") || localStorage.getItem(ZALO_KEY_STORAGE) || "").trim();
 
       const copyText = async () => {
         try {
