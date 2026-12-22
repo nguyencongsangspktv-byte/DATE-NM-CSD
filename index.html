@@ -196,6 +196,16 @@
             Gửi kết quả qua Zalo
           </button>
         </div>
+
+        <!-- Tự động đồng bộ Google Sheets -->
+        <div class="mt-3 pt-3 border-t border-slate-100">
+          <label for="gsUrl" class="block text-xs text-slate-500 mb-1">
+            📊 Link Google Sheets Webhook (tự lưu kết quả lên Google Drive)
+          </label>
+          <input id="gsUrl" type="url" autocomplete="off"
+                 class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                 placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
         <p id="saveMsg" class="text-xs text-slate-500 mt-2 text-center"></p>
       </div>
     </div>
@@ -771,7 +781,7 @@
           </div>
           <div class="text-[11px] text-slate-500 mb-1.5">${r.modeLabel} · ${r.timeStr}</div>
           <div class="mono text-xs bg-white border border-slate-200 rounded-lg p-2 text-slate-700 whitespace-pre-wrap">${r.raw}</div>
-          <div class="mt-2 flex items-center justify-end gap-3">
+          <div class="mt-2 flex items-center justify-between">
             <button type="button" data-zalo="${idx}" class="text-xs text-[#0068ff] font-semibold">Gửi lại Zalo</button>
             <button type="button" data-del="${idx}" class="text-xs text-red-600 font-medium">Xóa</button>
           </div>
@@ -787,8 +797,9 @@
       });
     }
 
-    // ===== 10. GỬI KẾT QUẢ QUA ZALO =====
+    // ===== 10. GỬI KẾT QUẢ QUA ZALO & GOOGLE SHEETS =====
     const ZALO_KEY_STORAGE = "fresh_check_date_zalo_link_v1";
+    const GS_KEY_STORAGE = "fresh_check_date_gs_url_v1";
     const savedZalo = localStorage.getItem(ZALO_KEY_STORAGE) || "";
     if ($("zaloLink")) {
       $("zaloLink").value = savedZalo;
@@ -796,11 +807,33 @@
         localStorage.setItem(ZALO_KEY_STORAGE, $("zaloLink").value.trim());
       });
     }
+    if ($("gsUrl")) {
+      $("gsUrl").value = localStorage.getItem(GS_KEY_STORAGE) || "";
+      $("gsUrl").addEventListener("input", () => {
+        localStorage.setItem(GS_KEY_STORAGE, $("gsUrl").value.trim());
+      });
+    }
+
+    async function syncToGoogleSheet(rec) {
+      const url = (($("gsUrl")?.value || "") || localStorage.getItem(GS_KEY_STORAGE) || "").trim();
+      if (!url) return false;
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(rec)
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
 
     function buildZaloReport(rec) {
       const st = rec.state === "ok" ? "✓ ĐẠT" : rec.state === "ng" ? "✗ KHÔNG ĐẠT" : "! CHƯA ĐỦ DỮ LIỆU";
       const lines = [
-        `BÁO CÁO KIỂM TRA ${rec.modeLabel.toUpperCase()}`,
+        `BÁO CÁO KIỂM TRA ${(rec.modeLabel || "").toUpperCase()}`,
         `Sản phẩm: ${rec.name} (${rec.item})`,
         `Thời gian: ${rec.timeStr}`,
         `Kết quả: ${st}`
@@ -880,29 +913,37 @@
       });
     };
 
-    $("btnSave").onclick = () => {
+    $("btnSave").onclick = async () => {
       const raw = $("ocrText").value.trim();
       if (!raw) {
         $("saveMsg").textContent = "Chưa có dữ liệu đọc được để lưu.";
         return;
       }
       const p = PRODUCTS[selectedIdx];
+      const exp = getExpected();
       const titleTxt = $("resultTitle").textContent;
       const state = titleTxt.includes("KHÔNG ĐẠT") ? "ng" : titleTxt.includes("CHƯA ĐỦ") ? "wn" : "ok";
       const d = new Date();
       const timeStr = `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-      const rows = getHistory();
-      rows.unshift({
+      const rec = {
         name: p.name,
         item: p.item,
         modeLabel: currentMode === "chai" ? "Date chai" : currentMode === "thung" ? "Date thùng" : "Barcode nhãn",
         timeStr,
         state,
+        mfg: currentMode === "barcode" ? "" : $("mfgDate").value,
+        expected: exp.text,
         raw
-      });
+      };
+      const rows = getHistory();
+      rows.unshift(rec);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(rows.slice(0, 100)));
-      $("saveMsg").textContent = "✓ Đã lưu kết quả vào Lịch sử trên máy.";
       renderHistory();
+
+      const synced = await syncToGoogleSheet(rec);
+      $("saveMsg").textContent = synced
+        ? "✓ Đã lưu vào Lịch sử & tự động gửi lên Google Sheets!"
+        : "✓ Đã lưu kết quả vào Lịch sử trên máy.";
     };
 
     $("btnNext").onclick = () => {
