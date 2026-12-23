@@ -730,7 +730,7 @@
         ? "Đọc chính xác dãy số mã vạch (barcode) trong ảnh này. CHỈ trả về dãy số (8-14 chữ số), không thêm giải thích hay ký tự nào khác."
         : "Đây là ảnh chụp chữ in phun mực chấm bi (Domino) trên chai nước mắm/bao bì/thùng carton. Hãy đọc CHÍNH XÁC từng ký tự ngày sản xuất (NSX/MFG), hạn sử dụng (HSD/EXP/BBF/BBD), giờ:phút (hh:mm), mã ca (như 2A, 3A, 6A, 7A, 5K) và mã sản phẩm/lô nếu có. Giữ nguyên xuống dòng như trên ảnh. CHỈ trả về phần chữ đọc được, không thêm bất kỳ lời giải thích nào.";
 
-      const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+      const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
       let lastErr = null;
       for (const model of models) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
