@@ -248,6 +248,25 @@
 
         <div class="grid grid-cols-2 gap-2.5 mb-2.5">
           <div>
+            <label for="admItem" class="block text-xs text-slate-500 mb-1">Mã Item *</label>
+            <input id="admItem" type="text" placeholder="VD: 03NM00999"
+                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label for="admMonths" class="block text-xs text-slate-500 mb-1">Hạn dùng (tháng) *</label>
+            <input id="admMonths" type="number" min="1" value="12"
+                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+        </div>
+
+        <div class="mb-2.5">
+          <label for="admName" class="block text-xs text-slate-500 mb-1">Tên sản phẩm *</label>
+          <input id="admName" type="text" placeholder="VD: NM CS mới 12chai x 500ml"
+                 class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+          <div>
             <label for="admCode" class="block text-xs text-slate-500 mb-1">Mã ca (tùy chọn)</label>
             <input id="admCode" type="text" placeholder="VD: 6A, 2A, 7A"
                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
