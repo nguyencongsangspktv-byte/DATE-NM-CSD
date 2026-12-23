@@ -31,10 +31,12 @@
 </head>
 <body class="min-h-screen pb-10">
   <div class="max-w-md mx-auto px-3 pt-4">
-    <!-- Tiêu đề chính -->
-    <div class="flex items-center justify-between mb-3 px-1">
-      <div class="w-8"></div>
-      <h1 class="text-xl font-bold text-slate-900 tracking-tight">Kiểm tra NSX / HSD</h1>
+    <!-- Tiêu đề chính & Nút điều hướng -->
+    <div class="flex items-center justify-between mb-3 px-1 gap-2">
+      <button id="btnToggleAdmin" type="button" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg transition">
+        Admin (SP)
+      </button>
+      <h1 class="text-lg font-bold text-slate-900 tracking-tight text-center flex-1">Kiểm tra NSX / HSD</h1>
       <button id="btnToggleHist" type="button" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-lg transition">
         Lịch sử
       </button>
@@ -144,7 +146,7 @@
           <div class="flex gap-1.5">
             <input id="aiKey" type="password" autocomplete="off"
                    class="flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                   placeholder="Dán key AIza... vào đây">
+                   placeholder="Dán API Key vào đây">
             <button id="btnSaveKey" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition flex-none">
               Lưu Key
             </button>
@@ -221,6 +223,137 @@
         <div id="histList" class="space-y-2.5"></div>
       </div>
     </div>
+
+    <!-- Màn hình Admin: Quản lý sản phẩm -->
+    <div id="viewAdmin" class="hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-3 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Quản lý sản phẩm (Admin)</h2>
+          <button id="btnBackFromAdmin" type="button" class="text-xs font-semibold text-blue-600">← Quay lại kiểm tra</button>
+        </div>
+        <p class="text-xs text-slate-500 mb-3">
+          Thêm dòng sản phẩm mới ngay trên app mà không cần sửa file code. Dữ liệu tự lưu trên trình duyệt của máy này.
+        </p>
+
+        <!-- Chọn nhanh sản phẩm có sẵn để chỉnh sửa -->
+        <div class="mb-3 pb-3 border-b border-slate-100">
+          <label for="admPickExisting" class="block text-xs font-semibold text-blue-700 mb-1">
+            🔍 Chọn sản phẩm đã có để sửa nhanh (VD: 03NM00933)
+          </label>
+          <select id="admPickExisting"
+                  class="w-full px-3 py-2 bg-blue-50 border border-blue-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">-- Hoặc nhập Mã Item mới bên dưới --</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+          <div>
+            <label for="admCode" class="block text-xs text-slate-500 mb-1">Mã ca (tùy chọn)</label>
+            <input id="admCode" type="text" placeholder="VD: 6A, 2A, 7A"
+                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label for="admRole" class="block text-xs text-slate-500 mb-1">Ngày chính trên bao bì</label>
+            <select id="admRole"
+                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="mfg">In cả NSX &amp; HSD</option>
+              <option value="exp">Chỉ in HSD (BBF/EXP)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+          <div>
+            <label for="admTag" class="block text-xs text-slate-500 mb-1">Nhãn ngày chính</label>
+            <select id="admTag"
+                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="NSX">NSX</option>
+              <option value="MFG">MFG</option>
+              <option value="HSD">HSD</option>
+              <option value="EXP">EXP</option>
+              <option value="BBF">BBF</option>
+              <option value="BBD">BBD</option>
+              <option value="">(Không có nhãn)</option>
+            </select>
+          </div>
+          <div>
+            <label for="admFormat" class="block text-xs text-slate-500 mb-1">Định dạng ngày</label>
+            <select id="admFormat"
+                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="DDMMYY">DDMMYY</option>
+              <option value="DD MM YYYY">DD MM YYYY</option>
+              <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+              <option value="DD.MM.YYYY">DD.MM.YYYY</option>
+              <option value="DDMMYYYY">DDMMYYYY</option>
+              <option value="YYYYMMDD">YYYYMMDD</option>
+              <option value="YYYY MM DD">YYYY MM DD</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-2.5">
+          <label for="admCarton" class="block text-xs text-slate-500 mb-1">Nội dung chuẩn Date thùng (dùng {NSX:DDMMYY}, {HSD:DDMMYY}, hh:mm)</label>
+          <textarea id="admCarton" rows="2" placeholder="NSX {NSX:DDMMYY} hh:mm HSD {HSD:DDMMYY} 6A"
+                    class="mono w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label for="admBarcode" class="block text-xs text-slate-500 mb-1">Barcode nhãn chuẩn (tùy chọn)</label>
+          <input id="admBarcode" type="text" inputmode="numeric" placeholder="8936xxxxxxxxx"
+                 class="mono w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+
+        <button id="btnAddProd" type="button" class="w-full py-2.5 px-3 rounded-xl font-semibold text-sm bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.99] transition">
+          Thêm sản phẩm vào danh sách
+        </button>
+        <button id="btnCancelEdit" type="button" class="hidden w-full mt-2 py-2 px-3 rounded-xl font-semibold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+          Hủy chỉnh sửa
+        </button>
+        <p id="admMsg" class="text-xs mt-2 min-h-[16px] text-center"></p>
+      </div>
+
+      <!-- Đổi mật khẩu Admin -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-3 shadow-sm">
+        <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          Bảo mật Admin (mặc định: 1234)
+        </h2>
+        <div class="flex gap-2">
+          <input id="admNewPass" type="password" inputmode="numeric" placeholder="Nhập mật khẩu Admin mới"
+                 class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <button id="btnSavePass" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition flex-none">
+            Đổi mã
+          </button>
+        </div>
+        <p id="admPassMsg" class="text-xs text-emerald-600 mt-1.5 min-h-[14px]"></p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-3 shadow-sm">
+        <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
+          Sản phẩm đã tự thêm (<span id="admCount">0</span>)
+        </h2>
+        <div id="admList" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- Hộp thoại nhập mật khẩu Admin (thay thế prompt/alert để chạy mượt trên Preview & điện thoại) -->
+    <div id="adminPinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-xs p-5">
+        <h3 class="text-base font-bold text-slate-900 mb-1">Xác thực Admin</h3>
+        <p class="text-xs text-slate-500 mb-3">Nhập mật khẩu để vào trang quản lý sản phẩm (mặc định: <strong>1234</strong>).</p>
+        <input id="adminPinInput" type="password" inputmode="numeric" autocomplete="off"
+               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-2"
+               placeholder="Nhập mật khẩu Admin...">
+        <p id="adminPinErr" class="hidden text-xs text-red-600 font-medium mb-2"></p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnAdminPinCancel" type="button" class="py-2 px-3 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Hủy
+          </button>
+          <button id="btnAdminPinOk" type="button" class="py-2 px-3 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+            Xác nhận
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -276,6 +409,10 @@
       P("03NM00745", "NM NN XK Korea (O Ye) 4can x 4.8lít", { months: 18, code: "", tag: "EXP", format: "DD MM YYYY", role: "exp", hsdTag: "", carton: "EXP {HSD:DD MM YYYY} hh:mm 03NM00745" }),
       P("03NM00907", "NM NN XK Taiwan (Fullerton) 4can x 4.8L", { months: 12, code: "", tag: "EXP", format: "DD MM YYYY", role: "exp", hsdTag: "", carton: "MFG {NSX:DD MM YYYY} 03NM00907 EXP {HSD:DD MM YYYY} hh:mm FULLERTON MERCHANDISE CO.,LTD" })
     ];
+
+    const BASE_PRODUCTS_LEN = PRODUCTS.length;
+    const CUSTOM_PRODS_KEY = "date_check_custom_products_v1";
+    const OVERRIDES_KEY = "date_check_product_overrides_v1";
 
     // ===== 2. BIẾN TRẠNG THÁI =====
     const $ = id => document.getElementById(id);
@@ -485,7 +622,6 @@
     });
     window.addEventListener("mouseup", () => { isDragging = false; });
 
-    // Hỗ trợ cảm ứng (kéo ngón tay khoanh vùng trên điện thoại)
     canvas.addEventListener("touchstart", ev => {
       if (!loadedImg) return;
       ev.preventDefault();
@@ -504,7 +640,6 @@
     }, { passive: false });
     window.addEventListener("touchend", () => { isDragging = false; });
 
-    // Xử lý nạp ảnh khi Chụp ảnh hoặc Chọn ảnh có sẵn
     function loadImageFile(file) {
       if (!file) return;
       currentFile = file;
@@ -541,9 +676,11 @@
       if (f) loadImageFile(f);
       ev.target.value = "";
     };
+
     // ===== 7. OCR MIỄN PHÍ BẰNG GEMINI AI (ƯU TIÊN) HOẶC TESSERACT.JS =====
     const AI_KEY_STORAGE = "fresh_check_date_gemini_key_v1";
-    const savedAiKey = localStorage.getItem(AI_KEY_STORAGE) || "";
+    const DEFAULT_AI_KEY = ""; // Để trống để bảo mật khi upload lên GitHub, người dùng tự nhập
+    const savedAiKey = localStorage.getItem(AI_KEY_STORAGE) || DEFAULT_AI_KEY;
     if ($("aiKey")) {
       $("aiKey").value = savedAiKey;
       if (savedAiKey) $("aiKeyMsg").textContent = "✓ Đã lưu Gemini API Key (sẵn sàng dùng AI đọc ảnh).";
@@ -574,7 +711,7 @@
         ? "Đọc chính xác dãy số mã vạch (barcode) trong ảnh này. CHỈ trả về dãy số (8-14 chữ số), không thêm giải thích hay ký tự nào khác."
         : "Đây là ảnh chụp chữ in phun mực chấm bi (Domino) trên chai nước mắm/bao bì/thùng carton. Hãy đọc CHÍNH XÁC từng ký tự ngày sản xuất (NSX/MFG), hạn sử dụng (HSD/EXP/BBF/BBD), giờ:phút (hh:mm), mã ca (như 2A, 3A, 6A, 7A, 5K) và mã sản phẩm/lô nếu có. Giữ nguyên xuống dòng như trên ảnh. CHỈ trả về phần chữ đọc được, không thêm bất kỳ lời giải thích nào.";
 
-      const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+      const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
       let lastErr = null;
       for (const model of models) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -630,7 +767,7 @@
       try {
         const rect = (useCrop && cropRect && cropRect.w > 0.03 && cropRect.h > 0.03) ? cropRect : null;
         const imgDataUrl = cropToDataUrl(rect);
-        const apiKey = ($("aiKey")?.value || "").trim();
+        const apiKey = (($("aiKey")?.value || "") || localStorage.getItem(AI_KEY_STORAGE) || DEFAULT_AI_KEY).trim();
         let text = "";
 
         if (apiKey) {
@@ -800,22 +937,27 @@
     // ===== 10. GỬI KẾT QUẢ QUA ZALO & GOOGLE SHEETS =====
     const ZALO_KEY_STORAGE = "fresh_check_date_zalo_link_v1";
     const GS_KEY_STORAGE = "fresh_check_date_gs_url_v1";
-    const savedZalo = localStorage.getItem(ZALO_KEY_STORAGE) || "";
+
+    const DEFAULT_GS_URL = ""; // Để trống, người dùng tự nhập link Google Sheets Webhook
+    const DEFAULT_ZALO_URL = ""; // Dán link nhóm Zalo https://zalo.me/g/... nếu muốn cố định sẵn
+
+    const savedZalo = localStorage.getItem(ZALO_KEY_STORAGE) || DEFAULT_ZALO_URL;
     if ($("zaloLink")) {
       $("zaloLink").value = savedZalo;
       $("zaloLink").addEventListener("input", () => {
         localStorage.setItem(ZALO_KEY_STORAGE, $("zaloLink").value.trim());
       });
     }
+    const savedGs = localStorage.getItem(GS_KEY_STORAGE) || DEFAULT_GS_URL;
     if ($("gsUrl")) {
-      $("gsUrl").value = localStorage.getItem(GS_KEY_STORAGE) || "";
+      $("gsUrl").value = savedGs;
       $("gsUrl").addEventListener("input", () => {
         localStorage.setItem(GS_KEY_STORAGE, $("gsUrl").value.trim());
       });
     }
 
     async function syncToGoogleSheet(rec) {
-      const url = (($("gsUrl")?.value || "") || localStorage.getItem(GS_KEY_STORAGE) || "").trim();
+      const url = (($("gsUrl")?.value || "") || localStorage.getItem(GS_KEY_STORAGE) || DEFAULT_GS_URL).trim();
       if (!url) return false;
       try {
         await fetch(url, {
@@ -847,7 +989,7 @@
 
     async function shareToZalo(rec) {
       const text = buildZaloReport(rec);
-      const groupUrl = (($("zaloLink")?.value || "") || localStorage.getItem(ZALO_KEY_STORAGE) || "").trim();
+      const groupUrl = (($("zaloLink")?.value || "") || localStorage.getItem(ZALO_KEY_STORAGE) || DEFAULT_ZALO_URL).trim();
 
       const copyText = async () => {
         try {
@@ -958,17 +1100,283 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    $("btnToggleHist").onclick = () => {
-      $("viewMain").classList.add("hidden");
-      $("viewHist").classList.remove("hidden");
-      renderHistory();
-    };
-    $("btnBackMain").onclick = () => {
-      $("viewHist").classList.add("hidden");
-      $("viewMain").classList.remove("hidden");
+    // ===== 11. ADMIN: THÊM / XÓA SẢN PHẨM MỚI =====
+    const ADMIN_PASS_KEY = "date_check_admin_pass_v1";
+    const DEFAULT_ADMIN_PASS = "1234";
+    let editingCustomIdx = -1;
+    let editingAnyIdx = -1;
+
+    function getAdminPass() {
+      return localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
+    }
+
+    function fillAdminFormWithProduct(p, idx) {
+      editingAnyIdx = idx;
+      editingCustomIdx = idx >= BASE_PRODUCTS_LEN ? (idx - BASE_PRODUCTS_LEN) : -1;
+      $("admItem").value = p.item || "";
+      $("admName").value = p.name || "";
+      $("admMonths").value = p.months || 12;
+      $("admCode").value = p.code || "";
+      $("admRole").value = p.role || "mfg";
+      $("admTag").value = p.tag !== undefined ? p.tag : "NSX";
+      $("admFormat").value = p.format || "DDMMYY";
+      $("admCarton").value = p.carton || "";
+      $("admBarcode").value = p.barcode || "";
+      $("btnAddProd").textContent = "Lưu cập nhật sản phẩm";
+      $("btnCancelEdit").classList.remove("hidden");
+      $("admMsg").className = "text-xs mt-2 min-h-[16px] text-center text-blue-600 font-medium";
+      $("admMsg").textContent = `Đang sửa: ${p.item} — ${p.name}`;
+    }
+
+    function renderAdminExistingSelect() {
+      const sel = $("admPickExisting");
+      if (!sel) return;
+      sel.innerHTML = `<option value="">-- Hoặc nhập Mã Item mới bên dưới --</option>`;
+      PRODUCTS.forEach((p, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${p.item} — ${p.name}`;
+        sel.appendChild(opt);
+      });
+      if (editingAnyIdx >= 0) sel.value = String(editingAnyIdx);
+    }
+
+    if ($("admPickExisting")) {
+      $("admPickExisting").addEventListener("change", () => {
+        const val = $("admPickExisting").value;
+        if (val === "") {
+          resetAdminForm();
+          $("admMsg").textContent = "";
+          return;
+        }
+        const idx = parseInt(val, 10);
+        if (!isNaN(idx) && PRODUCTS[idx]) {
+          fillAdminFormWithProduct(PRODUCTS[idx], idx);
+        }
+      });
+    }
+
+    // Tự động nạp thông tin cũ khi gõ đúng Mã Item đã có (VD: 03NM00933)
+    $("admItem").addEventListener("input", () => {
+      const typed = $("admItem").value.trim().toUpperCase();
+      if (!typed) return;
+      const foundIdx = PRODUCTS.findIndex(p => (p.item || "").toUpperCase() === typed);
+      if (foundIdx >= 0 && foundIdx !== editingAnyIdx) {
+        fillAdminFormWithProduct(PRODUCTS[foundIdx], foundIdx);
+        if ($("admPickExisting")) $("admPickExisting").value = String(foundIdx);
+      }
+    });
+
+    function resetAdminForm() {
+      editingCustomIdx = -1;
+      editingAnyIdx = -1;
+      if ($("admPickExisting")) $("admPickExisting").value = "";
+      $("admItem").value = "";
+      $("admName").value = "";
+      $("admMonths").value = "12";
+      $("admCode").value = "";
+      $("admRole").value = "mfg";
+      $("admTag").value = "NSX";
+      $("admFormat").value = "DDMMYY";
+      $("admCarton").value = "";
+      $("admBarcode").value = "";
+      $("btnAddProd").textContent = "Thêm sản phẩm vào danh sách";
+      $("btnCancelEdit").classList.add("hidden");
+    }
+
+    $("btnCancelEdit").onclick = () => {
+      resetAdminForm();
+      $("admMsg").textContent = "";
     };
 
+    $("btnSavePass").onclick = () => {
+      const np = $("admNewPass").value.trim();
+      if (np.length < 3) {
+        $("admPassMsg").className = "text-xs text-red-600 mt-1.5 min-h-[14px]";
+        $("admPassMsg").textContent = "Mật khẩu nên có ít nhất 3 ký tự.";
+        return;
+      }
+      localStorage.setItem(ADMIN_PASS_KEY, np);
+      $("admNewPass").value = "";
+      $("admPassMsg").className = "text-xs text-emerald-600 mt-1.5 min-h-[14px]";
+      $("admPassMsg").textContent = "✓ Đã đổi mật khẩu Admin thành công!";
+    };
+
+    function loadCustomProducts() {
+      try {
+        const ovRaw = localStorage.getItem(OVERRIDES_KEY);
+        const ovMap = ovRaw ? JSON.parse(ovRaw) : {};
+        if (ovMap && typeof ovMap === "object") {
+          PRODUCTS.forEach((p, idx) => {
+            if (ovMap[idx]) PRODUCTS[idx] = ovMap[idx];
+          });
+        }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(CUSTOM_PRODS_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(list)) {
+          list.forEach(item => PRODUCTS.push(item));
+        }
+      } catch (e) {}
+    }
+
+    function saveProductOverride(idx, prod) {
+      try {
+        const ovRaw = localStorage.getItem(OVERRIDES_KEY);
+        const ovMap = ovRaw ? JSON.parse(ovRaw) : {};
+        ovMap[idx] = prod;
+        localStorage.setItem(OVERRIDES_KEY, JSON.stringify(ovMap));
+      } catch (e) {}
+    }
+
+    function saveCustomProducts() {
+      const custom = PRODUCTS.slice(BASE_PRODUCTS_LEN);
+      try {
+        localStorage.setItem(CUSTOM_PRODS_KEY, JSON.stringify(custom));
+      } catch (e) {}
+    }
+
+    function renderAdminList() {
+      renderAdminExistingSelect();
+      const custom = PRODUCTS.slice(BASE_PRODUCTS_LEN);
+      $("admCount").textContent = custom.length;
+      const box = $("admList");
+      box.innerHTML = "";
+      if (!custom.length) {
+        box.innerHTML = `<div class="text-sm text-slate-400 text-center py-4">Chưa có sản phẩm nào được thêm thủ công.</div>`;
+        return;
+      }
+      custom.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "border border-slate-200 rounded-xl p-3 bg-slate-50 flex items-center justify-between gap-2";
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="text-[11px] font-bold text-blue-600">${p.item}</div>
+            <div class="text-sm font-semibold text-slate-800 break-words">${p.name}</div>
+            <div class="text-[11px] text-slate-500">Hạn ${p.months} tháng${p.code ? " · Mã " + p.code : ""} · ${p.tag || "Không nhãn"} ${p.format}</div>
+          </div>
+          <div class="flex flex-col gap-1.5 flex-none">
+            <button type="button" data-edit-prod="${idx}" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-lg">Sửa</button>
+            <button type="button" data-del-prod="${idx}" class="text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 px-2.5 py-1.5 rounded-lg">Xóa</button>
+          </div>
+        `;
+        row.querySelector("[data-edit-prod]").onclick = () => {
+          fillAdminFormWithProduct(p, BASE_PRODUCTS_LEN + idx);
+          if ($("admPickExisting")) $("admPickExisting").value = String(BASE_PRODUCTS_LEN + idx);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        row.querySelector("[data-del-prod]").onclick = () => {
+          PRODUCTS.splice(BASE_PRODUCTS_LEN + idx, 1);
+          saveCustomProducts();
+          if (editingCustomIdx === idx) resetAdminForm();
+          if (selectedIdx >= PRODUCTS.length) selectedIdx = 0;
+          $("prodInput").value = PRODUCTS[selectedIdx].name;
+          refreshUI();
+          renderAdminList();
+        };
+        box.appendChild(row);
+      });
+    }
+
+    $("btnAddProd").onclick = () => {
+      const item = $("admItem").value.trim().toUpperCase();
+      const name = $("admName").value.trim();
+      const months = parseInt($("admMonths").value, 10) || 12;
+      const code = $("admCode").value.trim().toUpperCase();
+      const role = $("admRole").value;
+      const tag = $("admTag").value;
+      const format = $("admFormat").value;
+      const carton = $("admCarton").value.trim();
+      const barcode = $("admBarcode").value.trim().replace(/\D/g, "");
+      const msg = $("admMsg");
+
+      if (!item || !name) {
+        msg.className = "text-xs mt-2 min-h-[16px] text-center text-red-600 font-medium";
+        msg.textContent = "Vui lòng nhập đầy đủ Mã Item và Tên sản phẩm.";
+        return;
+      }
+
+      const newProd = P(item, name, {
+        months,
+        code,
+        role,
+        tag,
+        format,
+        hsdTag: role === "mfg" ? "HSD" : "",
+        hsdFormat: role === "mfg" ? format : "",
+        carton,
+        barcode
+      });
+
+      if (editingAnyIdx >= 0 && editingAnyIdx < BASE_PRODUCTS_LEN) {
+        PRODUCTS[editingAnyIdx] = newProd;
+        saveProductOverride(editingAnyIdx, newProd);
+        selectedIdx = editingAnyIdx;
+        msg.className = "text-xs mt-2 min-h-[16px] text-center text-emerald-600 font-medium";
+        msg.textContent = `✓ Đã lưu chỉnh sửa sản phẩm “${item} — ${name}”!`;
+      } else if (editingCustomIdx >= 0) {
+        PRODUCTS[BASE_PRODUCTS_LEN + editingCustomIdx] = newProd;
+        selectedIdx = BASE_PRODUCTS_LEN + editingCustomIdx;
+        msg.className = "text-xs mt-2 min-h-[16px] text-center text-emerald-600 font-medium";
+        msg.textContent = `✓ Đã cập nhật sản phẩm “${name}”!`;
+      } else {
+        PRODUCTS.push(newProd);
+        selectedIdx = PRODUCTS.length - 1;
+        msg.className = "text-xs mt-2 min-h-[16px] text-center text-emerald-600 font-medium";
+        msg.textContent = `✓ Đã thêm sản phẩm “${name}” vào danh sách!`;
+      }
+
+      saveCustomProducts();
+      renderAdminList();
+
+      $("prodInput").value = newProd.name;
+      $("prodClear").classList.remove("hidden");
+      $("prodClear").classList.add("flex");
+      refreshUI();
+      resetAdminForm();
+    };
+
+    // ===== 12. CHUYỂN MÀN HÌNH (KIỂM TRA / LỊCH SỬ / ADMIN) =====
+    function showView(name) {
+      $("viewMain").classList.toggle("hidden", name !== "main");
+      $("viewHist").classList.toggle("hidden", name !== "hist");
+      $("viewAdmin").classList.toggle("hidden", name !== "admin");
+      if (name === "hist") renderHistory();
+      if (name === "admin") renderAdminList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("btnToggleHist").onclick = () => showView("hist");
+    $("btnBackMain").onclick = () => showView("main");
+    $("btnToggleAdmin").onclick = () => {
+      $("adminPinInput").value = "";
+      $("adminPinErr").classList.add("hidden");
+      $("adminPinModal").classList.remove("hidden");
+      setTimeout(() => $("adminPinInput").focus(), 100);
+    };
+    $("btnAdminPinCancel").onclick = () => {
+      $("adminPinModal").classList.add("hidden");
+    };
+    function submitAdminPin() {
+      const val = $("adminPinInput").value.trim();
+      if (val !== getAdminPass()) {
+        $("adminPinErr").textContent = "Sai mật khẩu Admin! Vui lòng thử lại.";
+        $("adminPinErr").classList.remove("hidden");
+        $("adminPinInput").select();
+        return;
+      }
+      $("adminPinModal").classList.add("hidden");
+      showView("admin");
+    }
+    $("btnAdminPinOk").onclick = submitAdminPin;
+    $("adminPinInput").addEventListener("keydown", ev => {
+      if (ev.key === "Enter") submitAdminPin();
+    });
+    $("btnBackFromAdmin").onclick = () => showView("main");
+
     // Khởi tạo mặc định
+    loadCustomProducts();
     $("mfgDate").value = todayYmd();
     $("prodInput").value = PRODUCTS[0].name;
     $("prodClear").classList.remove("hidden");
