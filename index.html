@@ -447,6 +447,14 @@
     let isBusy = false;
 
     // ===== 3. TIỆN ÍCH NGÀY THÁNG =====
+    // Quy ước ký hiệu chuẩn (không nhầm sang ký tự khác khi đối chiếu)
+    const DATE_GLOSSARY = {
+      MFG_TAGS: ["NSX", "MFG"],               // Ngày sản xuất
+      EXP_TAGS: ["HSD", "BBF", "EXP", "BBD"], // Hạn sử dụng
+      TIME_TOKEN: "hh:mm",                    // hh: giờ, mm: phút
+      DATE_TOKENS: { DD: "ngày", MM: "tháng", YY: "năm 2 chữ số", YYYY: "năm 4 chữ số" }
+    };
+
     const p2 = n => String(n).padStart(2, "0");
     const norm = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 
@@ -835,7 +843,9 @@
 
       const p = PRODUCTS[selectedIdx];
       const exp = getExpected();
-      const up = raw.toUpperCase().replace(/\s+/g, " ");
+      const normSpaces = s => (s || "").replace(/\s+/g, " ").trim();
+      const cleanRaw = normSpaces(raw);
+      const cleanExp = normSpaces(exp.text);
       const items = [];
 
       if (currentMode === "barcode") {
@@ -849,33 +859,144 @@
           items.push({ s: "ng", t: `Barcode lệch: ${gotDigits || raw} ≠ chuẩn ${expDigits}` });
         }
       } else {
-        if (p.hsdTag) {
-          const nsxOk = up.includes(exp.nsxStr);
-          items.push(nsxOk
-            ? { s: "ok", t: `${p.tag} khớp: ${p.tag}${exp.nsxStr}` }
-            : { s: "ng", t: `${p.tag} không khớp hoặc chưa thấy (${exp.nsxStr})` });
+        // Loại bỏ dần từng phần đã đối chiếu khỏi chuỗi để kiểm tra phần ký tự còn lại
+        let remExp = cleanExp;
+        let remRaw = cleanRaw;
 
-          const tm = up.match(/\b([01]\d|2[0-3]):[0-5]\d\b/);
-          items.push(tm
-            ? { s: "ok", t: `Giờ:phút đúng cấu trúc (${tm[0]})` }
-            : { s: "wn", t: `Chưa đọc được giờ:phút đúng dạng hh:mm` });
+        const consumeOnce = (str, sub) => {
+          if (!sub) return { ok: false, rest: str };
+          const idx = str.indexOf(sub);
+          if (idx === -1) return { ok: false, rest: str };
+          return {
+            ok: true,
+            rest: normSpaces(str.slice(0, idx) + " " + str.slice(idx + sub.length))
+          };
+        };
 
-          const hsdOk = up.includes(exp.hsdStr);
-          items.push(hsdOk
-            ? { s: "ok", t: `${p.hsdTag} khớp: ${p.hsdTag}${exp.hsdStr}` }
-            : { s: "ng", t: `${p.hsdTag} không khớp hoặc chưa thấy (${exp.hsdStr})` });
-        } else {
-          const hsdOk = up.includes(exp.hsdStr);
-          items.push(hsdOk
-            ? { s: "ok", t: `${p.tag} khớp: ${exp.hsdStr}` }
-            : { s: "ng", t: `${p.tag} không khớp hoặc chưa thấy (${exp.hsdStr})` });
+        // 1. DÒNG NGÀY SẢN XUẤT (NSX / MFG)
+        const mfgTagRe = new RegExp(`\\b(${DATE_GLOSSARY.MFG_TAGS.join("|")})\\s*:?\\s*`);
+        const mfgTagMatch = cleanExp.match(mfgTagRe);
+        const hasMfgInExp = Boolean(mfgTagMatch) || (p.role === "mfg" && exp.nsxStr);
+        if (hasMfgInExp && exp.nsxStr) {
+          const mfgLabel = mfgTagMatch ? mfgTagMatch[1] : (p.tag || "NSX");
+          const expMfgPhrase = mfgTagMatch ? `${mfgTagMatch[0].trim()} ${exp.nsxStr}` : exp.nsxStr;
+          const rRawDate = consumeOnce(remRaw, exp.nsxStr);
+          if (rRawDate.ok) {
+            remRaw = rRawDate.rest;
+            if (mfgTagMatch) {
+              const rRawTag = consumeOnce(remRaw, mfgTagMatch[0].trim());
+              if (rRawTag.ok) {
+                remRaw = rRawTag.rest;
+                items.push({ s: "ok", t: `Ngày sản xuất (${mfgLabel}): Khớp (${expMfgPhrase})` });
+              } else {
+                items.push({ s: "ng", t: `Ngày sản xuất (${mfgLabel}): Sai/thiếu nhãn “${mfgTagMatch[0].trim()}” (số ngày khớp ${exp.nsxStr})` });
+              }
+            } else {
+              items.push({ s: "ok", t: `Ngày sản xuất: Khớp (${exp.nsxStr})` });
+            }
+          } else {
+            items.push({ s: "ng", t: `Ngày sản xuất (${mfgLabel}): Không khớp hoặc chưa thấy (${expMfgPhrase})` });
+          }
+          const rExpMfg = consumeOnce(remExp, exp.nsxStr);
+          if (rExpMfg.ok) remExp = rExpMfg.rest;
+          if (mfgTagMatch) {
+            const rExpTag = consumeOnce(remExp, mfgTagMatch[0].trim());
+            if (rExpTag.ok) remExp = rExpTag.rest;
+          }
         }
 
+        // 2. DÒNG HẠN SỬ DỤNG (HSD / EXP / BBF / BBD)
+        const hsdTagRe = new RegExp(`\\b(${DATE_GLOSSARY.EXP_TAGS.join("|")})\\s*:?\\s*`);
+        const hsdTagMatch = remExp.match(hsdTagRe);
+        const hasHsdInExp = Boolean(hsdTagMatch) || Boolean(exp.hsdStr);
+        if (hasHsdInExp && exp.hsdStr) {
+          const hsdLabel = hsdTagMatch ? hsdTagMatch[1] : (p.hsdTag || p.tag || "HSD");
+          const expHsdPhrase = hsdTagMatch ? `${hsdTagMatch[0].trim()} ${exp.hsdStr}` : exp.hsdStr;
+          const rRawDate = consumeOnce(remRaw, exp.hsdStr);
+          if (rRawDate.ok) {
+            remRaw = rRawDate.rest;
+            if (hsdTagMatch) {
+              const rRawTag = consumeOnce(remRaw, hsdTagMatch[0].trim());
+              if (rRawTag.ok) {
+                remRaw = rRawTag.rest;
+                items.push({ s: "ok", t: `Hạn sử dụng (${hsdLabel}): Khớp (${expHsdPhrase})` });
+              } else {
+                items.push({ s: "ng", t: `Hạn sử dụng (${hsdLabel}): Sai/thiếu nhãn “${hsdTagMatch[0].trim()}” (số ngày khớp ${exp.hsdStr})` });
+              }
+            } else {
+              items.push({ s: "ok", t: `Hạn sử dụng: Khớp (${exp.hsdStr})` });
+            }
+          } else {
+            items.push({ s: "ng", t: `Hạn sử dụng (${hsdLabel}): Không khớp hoặc chưa thấy (${expHsdPhrase})` });
+          }
+          const rExpHsd = consumeOnce(remExp, exp.hsdStr);
+          if (rExpHsd.ok) remExp = rExpHsd.rest;
+          if (hsdTagMatch) {
+            const rExpTag = consumeOnce(remExp, hsdTagMatch[0].trim());
+            if (rExpTag.ok) remExp = rExpTag.rest;
+          }
+        }
+
+        // 3. DÒNG GIỜ:PHÚT (hh:mm)
+        if (cleanExp.includes(DATE_GLOSSARY.TIME_TOKEN)) {
+          const tm = remRaw.match(/\b([01]\d|2[0-3]):[0-5]\d\b/);
+          if (tm) {
+            items.push({ s: "ok", t: `Giờ:phút: Đúng cấu trúc (${tm[0]})` });
+            remRaw = normSpaces(remRaw.replace(tm[0], " "));
+          } else {
+            items.push({ s: "wn", t: `Giờ:phút: Chưa đọc được đúng dạng hh:mm` });
+          }
+          remExp = normSpaces(remExp.replace(/\bhh:mm\b/g, " "));
+        }
+
+        // 4. DÒNG LINE CHUYỀN / MÃ CA
         if (p.code) {
-          const codeOk = new RegExp(`\\b${p.code}\\b`).test(up);
-          items.push(codeOk
-            ? { s: "ok", t: `Nội dung khớp: ${p.code}` }
-            : { s: "ng", t: `Chưa thấy hoặc sai mã ca (${p.code})` });
+          const reExact = new RegExp(`\\b${p.code}\\b`);
+          if (reExact.test(remRaw)) {
+            items.push({ s: "ok", t: `Line chuyền: Khớp (${p.code})` });
+            remRaw = normSpaces(remRaw.replace(reExact, " "));
+          } else {
+            items.push({ s: "ng", t: `Line chuyền: Không khớp hoặc chưa thấy (${p.code})` });
+          }
+          remExp = normSpaces(remExp.replace(reExact, " "));
+        }
+
+        // 4b. DÒNG ITEM SẢN PHẨM (VD: 03NM00979)
+        if (p.item && cleanExp.includes(p.item)) {
+          const rItem = consumeOnce(remRaw, p.item);
+          if (rItem.ok) {
+            items.push({ s: "ok", t: `Item sản phẩm: Khớp (${p.item})` });
+            remRaw = rItem.rest;
+          } else {
+            items.push({ s: "ng", t: `Item sản phẩm: Không khớp hoặc chưa thấy (${p.item})` });
+          }
+          const rExpItem = consumeOnce(remExp, p.item);
+          if (rExpItem.ok) remExp = rExpItem.rest;
+        }
+
+        // 5. DÒNG KÝ TỰ KHÁC (mã lô, tên công ty, chữ hoa/thường...)
+        // Chỉ kiểm tra những cụm ký tự CÓ CÀI ĐẶT trong mẫu chuẩn, bỏ qua phần thừa ngoài cài đặt (VD: 026 sau VN/845/IV/)
+        const expTokens = remExp ? remExp.split(" ").filter(Boolean) : [];
+        const rawTokens = remRaw ? remRaw.split(" ").filter(Boolean) : [];
+        const pool = [...rawTokens];
+        const missing = [];
+        for (const tok of expTokens) {
+          const exactIdx = pool.indexOf(tok);
+          if (exactIdx !== -1) {
+            pool.splice(exactIdx, 1);
+          } else {
+            const partIdx = pool.findIndex(r => r.includes(tok));
+            if (partIdx !== -1) pool.splice(partIdx, 1);
+            else missing.push(tok);
+          }
+        }
+
+        if (expTokens.length === 0) {
+          items.push({ s: "ok", t: `Ký tự khác: Khớp (không cài đặt thêm)` });
+        } else if (missing.length === 0) {
+          items.push({ s: "ok", t: `Ký tự khác: Khớp 100% (${expTokens.join(" ")})` });
+        } else {
+          items.push({ s: "ng", t: `Ký tự khác: Thiếu/sai (${missing.join(" ")})` });
         }
       }
 
@@ -1183,6 +1304,16 @@
       if (foundIdx >= 0 && foundIdx !== editingAnyIdx) {
         fillAdminFormWithProduct(PRODUCTS[foundIdx], foundIdx);
         if ($("admPickExisting")) $("admPickExisting").value = String(foundIdx);
+      }
+    });
+
+    // Tự động hiểu BBD / BBF / EXP / HSD là hạn sử dụng và NSX / MFG là ngày sản xuất
+    $("admTag").addEventListener("change", () => {
+      const t = $("admTag").value;
+      if (DATE_GLOSSARY.EXP_TAGS.includes(t)) {
+        $("admRole").value = "exp";
+      } else if (DATE_GLOSSARY.MFG_TAGS.includes(t)) {
+        $("admRole").value = "mfg";
       }
     });
 
