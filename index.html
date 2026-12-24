@@ -325,27 +325,45 @@
         <button id="btnAddProd" type="button" class="w-full py-2.5 px-3 rounded-xl font-semibold text-sm bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.99] transition">
           Thêm sản phẩm vào danh sách
         </button>
-        <button id="btnCancelEdit" type="button" class="hidden w-full mt-2 py-2 px-3 rounded-xl font-semibold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+        <button id="btnCancelEdit" type="button" class="hidden w-full mt-2 py-2 px-3 rounded-xl font-semibold text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
           Hủy chỉnh sửa
         </button>
         <p id="admMsg" class="text-xs mt-2 min-h-[16px] text-center"></p>
       </div>
 
+      <!-- Đồng bộ cho tất cả thiết bị (GitHub Pages) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-3 shadow-sm">
+        <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          Đồng bộ cho tất cả thiết bị (GitHub Pages)
+        </h2>
+        <p class="text-xs text-slate-500 mb-2.5">
+          Sau khi thêm/sửa sản phẩm, bấm nút dưới đây để tải file <strong>index.html</strong> đã chứa sẵn danh sách mới nhất, sau đó upload đè lên GitHub Pages để mọi máy đều cập nhật.
+        </p>
+        <button id="btnExportHtml" type="button" class="w-full py-2.5 px-3 rounded-xl font-semibold text-sm bg-blue-600 text-white hover:bg-blue-700 active:scale-[0.99] transition">
+          📥 Xuất file index.html đã cập nhật
+        </button>
+        <button id="btnSyncPullProds" type="button" class="w-full mt-2 py-2.5 px-3 rounded-xl font-semibold text-sm bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.99] transition">
+          🔄 Tải DS sản phẩm mới nhất (Google Sheets)
+        </button>
+        <p id="admExportMsg" class="text-xs text-emerald-600 mt-1.5 min-h-[14px] text-center"></p>
+      </div>
+
       <!-- Đổi mật khẩu Admin -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-3 shadow-sm">
         <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-          Bảo mật Admin (mặc định: 1234)
+          Đổi mật khẩu Admin
         </h2>
         <div class="flex gap-2">
-          <input id="admNewPass" type="password" inputmode="numeric" placeholder="Nhập mật khẩu Admin mới"
+          <input id="admNewPass" type="password" inputmode="numeric" placeholder="Mật khẩu mới (VD: 5678)"
                  class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <button id="btnSavePass" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition flex-none">
-            Đổi mã
+          <button id="btnSavePass" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-white hover:bg-slate-900 transition flex-none">
+            Lưu
           </button>
         </div>
-        <p id="admPassMsg" class="text-xs text-emerald-600 mt-1.5 min-h-[14px]"></p>
+        <p id="admPassMsg" class="text-xs mt-1.5 min-h-[14px]"></p>
       </div>
 
+      <!-- Sản phẩm đã tự thêm -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-3 shadow-sm">
         <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
           Sản phẩm đã tự thêm (<span id="admCount">0</span>)
@@ -681,8 +699,10 @@
         canvas.height = Math.round(img.height * scale);
         $("cropContainer").classList.remove("hidden");
         drawCropCanvas();
-        $("statusText").textContent = "Kéo ngón tay khoanh đúng dòng chữ cần đọc rồi bấm “Đọc vùng đã chọn” (hoặc bấm “Bỏ khung” để đọc cả ảnh).";
+        $("statusText").textContent = "Đang tự động đọc ảnh… (kéo khoanh vùng rồi bấm “Đọc vùng đã chọn” nếu cần đọc lại)";
         URL.revokeObjectURL(url);
+        // Tự động đọc ngay sau khi chụp/chọn ảnh để tiết kiệm thời gian
+        runOCR(false);
       };
       img.onerror = () => {
         $("statusText").textContent = "Không tải được ảnh. Vui lòng thử lại với ảnh khác.";
@@ -736,9 +756,10 @@
       const base64 = dataUrl.split(",")[1];
       const prompt = mode === "barcode"
         ? "Đọc chính xác dãy số mã vạch (barcode) trong ảnh này. CHỈ trả về dãy số (8-14 chữ số), không thêm giải thích hay ký tự nào khác."
-        : "Đây là ảnh chụp chữ in phun mực chấm bi (Domino) trên chai nước mắm/bao bì/thùng carton. Hãy đọc CHÍNH XÁC từng ký tự ngày sản xuất (NSX/MFG), hạn sử dụng (HSD/EXP/BBF/BBD), giờ:phút (hh:mm), mã ca (như 2A, 3A, 6A, 7A, 5K) và mã sản phẩm/lô nếu có. Giữ nguyên xuống dòng như trên ảnh. CHỈ trả về phần chữ đọc được, không thêm bất kỳ lời giải thích nào.";
+        : "Đây là ảnh chụp chữ in phun mực chấm bi (Domino) trên chai nước mắm/bao bì/thùng carton. Hãy đọc CHÍNH XÁC từng ký tự ngày sản xuất (NSX/MFG), hạn sử dụng (HSD/EXP/BBF/BBD), giờ:phút (hh:mm), mã ca (như 2A, 3A, 6A, 7A, 5K), mã sản phẩm/lô, và TOÀN BỘ tên công ty/địa chỉ (chú ý giữ đúng chữ hoa/thường, dấu chấm, dấu phẩy như Sp. z o.o., Co., Ltd, VN/845/IV/...). Giữ nguyên xuống dòng như trên ảnh. CHỈ trả về phần chữ đọc được, không thêm bất kỳ lời giải thích nào.";
 
-      const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+      // Ưu tiên flash-lite để tốc độ đọc nhanh nhất, dự phòng 3.8-flash
+      const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
       let lastErr = null;
       for (const model of models) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -772,12 +793,13 @@
       const sw = rect ? Math.max(20, Math.round(rect.w * loadedImg.width)) : loadedImg.width;
       const sh = rect ? Math.max(20, Math.round(rect.h * loadedImg.height)) : loadedImg.height;
       const c = document.createElement("canvas");
-      const scale = Math.min(1, 1400 / Math.max(sw, sh));
+      // Tăng lên 1280px / chất lượng 0.9 để giữ nét các dấu chấm nhỏ như trong "Sp. z o.o." mà vẫn gửi nhanh
+      const scale = Math.min(1, 1280 / Math.max(sw, sh));
       c.width = Math.round(sw * scale);
       c.height = Math.round(sh * scale);
       const cctx = c.getContext("2d");
       cctx.drawImage(loadedImg, sx, sy, sw, sh, 0, 0, c.width, c.height);
-      return c.toDataURL("image/jpeg", 0.92);
+      return c.toDataURL("image/jpeg", 0.9);
     }
 
     function setBusy(state) {
@@ -976,6 +998,8 @@
 
         // 5. DÒNG KÝ TỰ KHÁC (mã lô, tên công ty, chữ hoa/thường...)
         // Chỉ kiểm tra những cụm ký tự CÓ CÀI ĐẶT trong mẫu chuẩn, bỏ qua phần thừa ngoài cài đặt (VD: 026 sau VN/845/IV/)
+        // Chuẩn hóa bỏ dấu cách quanh dấu chấm/phẩy để khớp tốt giữa "Sp.z o.o" và "Sp. z o.o."
+        const squashPunct = s => (s || "").replace(/\s*([.,:;])\s*/g, "$1").replace(/\.+$/, "");
         const expTokens = remExp ? remExp.split(" ").filter(Boolean) : [];
         const rawTokens = remRaw ? remRaw.split(" ").filter(Boolean) : [];
         const pool = [...rawTokens];
@@ -985,9 +1009,19 @@
           if (exactIdx !== -1) {
             pool.splice(exactIdx, 1);
           } else {
-            const partIdx = pool.findIndex(r => r.includes(tok));
-            if (partIdx !== -1) pool.splice(partIdx, 1);
-            else missing.push(tok);
+            const sqTok = squashPunct(tok);
+            const partIdx = pool.findIndex(r => r.includes(tok) || squashPunct(r).includes(sqTok));
+            if (partIdx !== -1) {
+              pool.splice(partIdx, 1);
+            } else {
+              // Cho phép khớp khi chỉ lệch khoảng trắng quanh dấu chấm (VD: "Sp.z o.o" vs "Sp. z o.o.")
+              const rawSquashed = squashPunct(remRaw);
+              if (rawSquashed.includes(sqTok)) {
+                // Đã khớp trong chuỗi gộp dấu câu
+              } else {
+                missing.push(tok);
+              }
+            }
           }
         }
 
@@ -1110,6 +1144,66 @@
       } catch (e) {
         return false;
       }
+    }
+
+    // Đồng bộ danh sách sản phẩm lên Google Sheets (dùng chung cho mọi điện thoại)
+    async function pushProductsToSheet() {
+      const url = (($("gsUrl")?.value || "") || localStorage.getItem(GS_KEY_STORAGE) || DEFAULT_GS_URL).trim();
+      if (!url) return false;
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "saveProducts", products: PRODUCTS })
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function pullProductsFromSheet(showMsg = false) {
+      const url = (($("gsUrl")?.value || "") || localStorage.getItem(GS_KEY_STORAGE) || DEFAULT_GS_URL).trim();
+      if (!url) {
+        if (showMsg && $("admExportMsg")) {
+          $("admExportMsg").className = "text-xs text-amber-600 mt-1.5 min-h-[14px] text-center";
+          $("admExportMsg").textContent = "Chưa nhập Link Google Sheets Webhook ở màn hình chính.";
+        }
+        return false;
+      }
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}action=getProducts`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (data && Array.isArray(data.products) ? data.products : null);
+        if (list && list.length > 0) {
+          PRODUCTS.length = 0;
+          list.forEach(item => PRODUCTS.push(item));
+          localStorage.setItem(OVERRIDES_KEY, "{}");
+          localStorage.setItem(CUSTOM_PRODS_KEY, "[]");
+          if (selectedIdx >= PRODUCTS.length) selectedIdx = 0;
+          $("prodInput").value = PRODUCTS[selectedIdx].name;
+          refreshUI();
+          if (typeof renderAdminList === "function") renderAdminList();
+          // Nếu đang mở sửa 1 sản phẩm (VD: 03NM00678), nạp lại dữ liệu mới nhất vào form
+          if (typeof editingAnyIdx !== "undefined" && editingAnyIdx >= 0 && PRODUCTS[editingAnyIdx]) {
+            fillAdminFormWithProduct(PRODUCTS[editingAnyIdx], editingAnyIdx);
+          }
+          if (showMsg && $("admExportMsg")) {
+            $("admExportMsg").className = "text-xs text-emerald-600 mt-1.5 min-h-[14px] text-center";
+            $("admExportMsg").textContent = `✓ Đã đồng bộ ${PRODUCTS.length} sản phẩm mới nhất từ Google Sheets!`;
+          }
+          return true;
+        }
+      } catch (e) {
+        if (showMsg && $("admExportMsg")) {
+          $("admExportMsg").className = "text-xs text-red-600 mt-1.5 min-h-[14px] text-center";
+          $("admExportMsg").textContent = "Không tải được từ Google Sheets (kiểm tra lại link Apps Script).";
+        }
+      }
+      return false;
     }
 
     function buildZaloReport(rec) {
@@ -1352,6 +1446,47 @@
       $("admPassMsg").textContent = "✓ Đã đổi mật khẩu Admin thành công!";
     };
 
+    // Xuất file index.html chứa sẵn toàn bộ danh sách PRODUCTS hiện tại để upload lên GitHub Pages
+    $("btnExportHtml").onclick = () => {
+      try {
+        const serializeProd = p => {
+          const item = JSON.stringify(p.item || "");
+          const name = JSON.stringify(p.name || "");
+          const opts = Object.assign({}, p);
+          delete opts.item;
+          delete opts.name;
+          return `      P(${item}, ${name}, ${JSON.stringify(opts)})`;
+        };
+        const productsBlock = "const PRODUCTS = [\n" + PRODUCTS.map(serializeProd).join(",\n") + "\n    ];";
+        const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const replaced = fullHtml.replace(/const PRODUCTS = \[[\s\S]*?\n    \];/, productsBlock);
+
+        // Đảm bảo không vô tình xuất kèm API key cá nhân
+        const safeHtml = replaced
+          .replace(/const DEFAULT_AI_KEY = "[^"]*";/, 'const DEFAULT_AI_KEY = "";')
+          .replace(/const DEFAULT_GS_URL = "[^"]*";/, 'const DEFAULT_GS_URL = "";');
+
+        const blob = new Blob([safeHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "index.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+
+        $("admExportMsg").textContent = `✓ Đã xuất file index.html (${PRODUCTS.length} sản phẩm). Hãy upload đè lên GitHub Pages!`;
+      } catch (e) {
+        $("admExportMsg").className = "text-xs text-red-600 mt-1.5 min-h-[14px] text-center";
+        $("admExportMsg").textContent = "Lỗi xuất file: " + (e.message || "Không xác định");
+      }
+    };
+
+    if ($("btnSyncPullProds")) {
+      $("btnSyncPullProds").onclick = () => pullProductsFromSheet(true);
+    }
+
     function loadCustomProducts() {
       try {
         const ovRaw = localStorage.getItem(OVERRIDES_KEY);
@@ -1479,6 +1614,7 @@
 
       saveCustomProducts();
       renderAdminList();
+      pushProductsToSheet();
 
       $("prodInput").value = newProd.name;
       $("prodClear").classList.remove("hidden");
@@ -1527,6 +1663,7 @@
 
     // Khởi tạo mặc định
     loadCustomProducts();
+    pullProductsFromSheet(false);
     $("mfgDate").value = todayYmd();
     $("prodInput").value = PRODUCTS[0].name;
     $("prodClear").classList.remove("hidden");
