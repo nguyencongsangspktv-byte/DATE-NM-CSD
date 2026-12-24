@@ -261,29 +261,29 @@
 
         <div class="mb-2.5">
           <label for="admName" class="block text-xs text-slate-500 mb-1">Tên sản phẩm *</label>
-          <input id="admName" type="text" placeholder="VD: NM CS mới 12chai x 500ml"
+          <input id="admName" type="text" placeholder="VD: NM NN cao cấp (QR) 12chai x 500ml"
                  class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 mb-2.5">
           <div>
-            <label for="admCode" class="block text-xs text-slate-500 mb-1">Mã ca (tùy chọn)</label>
-            <input id="admCode" type="text" placeholder="VD: 6A, 2A, 7A"
+            <label for="admCode" class="block text-xs text-slate-500 mb-1">Mã ca / Line chuyền</label>
+            <input id="admCode" type="text" placeholder="VD: 6A"
                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
           </div>
           <div>
-            <label for="admRole" class="block text-xs text-slate-500 mb-1">Ngày chính trên bao bì</label>
+            <label for="admRole" class="block text-xs text-slate-500 mb-1">Loại ngày chính</label>
             <select id="admRole"
                     class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="mfg">In cả NSX &amp; HSD</option>
-              <option value="exp">Chỉ in HSD (BBF/EXP)</option>
+              <option value="mfg">Ngày sản xuất (NSX/MFG)</option>
+              <option value="exp">Hạn sử dụng (HSD/EXP/BBF/BBD)</option>
             </select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 mb-2.5">
           <div>
-            <label for="admTag" class="block text-xs text-slate-500 mb-1">Nhãn ngày chính</label>
+            <label for="admTag" class="block text-xs text-slate-500 mb-1">Nhãn ngày</label>
             <select id="admTag"
                     class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="NSX">NSX</option>
@@ -292,7 +292,7 @@
               <option value="EXP">EXP</option>
               <option value="BBF">BBF</option>
               <option value="BBD">BBD</option>
-              <option value="">(Không có nhãn)</option>
+              <option value="">Không nhãn</option>
             </select>
           </div>
           <div>
@@ -300,14 +300,20 @@
             <select id="admFormat"
                     class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="DDMMYY">DDMMYY</option>
+              <option value="DDMMYYYY">DDMMYYYY</option>
               <option value="DD MM YYYY">DD MM YYYY</option>
               <option value="DD/MM/YYYY">DD/MM/YYYY</option>
               <option value="DD.MM.YYYY">DD.MM.YYYY</option>
-              <option value="DDMMYYYY">DDMMYYYY</option>
               <option value="YYYYMMDD">YYYYMMDD</option>
               <option value="YYYY MM DD">YYYY MM DD</option>
             </select>
           </div>
+        </div>
+
+        <div class="mb-2.5">
+          <label for="admBottle" class="block text-xs text-slate-500 mb-1">Nội dung chuẩn Date chai (tùy chọn — dùng {NSX:DD MM YYYY}, {HSD:DD MM YYYY}, hh:mm)</label>
+          <textarea id="admBottle" rows="2" placeholder="MFG {NSX:DD MM YYYY} hh:mm EXP {HSD:DD MM YYYY} 6A"
+                    class="mono w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
         </div>
 
         <div class="mb-2.5">
@@ -398,7 +404,7 @@
     const P = (item, name, o) => Object.assign({
       item, name, tag: "NSX", colon: false, format: "DDMMYY",
       role: "mfg", hsdTag: "HSD", hsdFormat: "", code: "",
-      lot: false, lotPrefix: "L", extra: "", carton: "", barcode: ""
+      lot: false, lotPrefix: "L", extra: "", bottle: "", carton: "", barcode: ""
     }, o);
 
     const PRODUCTS = [
@@ -521,6 +527,13 @@
           formatByPattern(which === "NSX" ? mfg : hsd, fmt)
         );
         return { text: cText, mfg, hsd, nsxStr, hsdStr };
+      }
+
+      if (currentMode === "chai" && p.bottle) {
+        const bText = p.bottle.replace(/\{(NSX|HSD):([^}]+)\}/g, (_, which, fmt) =>
+          formatByPattern(which === "NSX" ? mfg : hsd, fmt)
+        );
+        return { text: bText, mfg, hsd, nsxStr, hsdStr };
       }
 
       const d1Str = p.role === "exp" ? hsdStr : nsxStr;
@@ -1354,6 +1367,7 @@
       $("admRole").value = p.role || "mfg";
       $("admTag").value = p.tag !== undefined ? p.tag : "NSX";
       $("admFormat").value = p.format || "DDMMYY";
+      $("admBottle").value = p.bottle || "";
       $("admCarton").value = p.carton || "";
       $("admBarcode").value = p.barcode || "";
       $("btnAddProd").textContent = "Lưu cập nhật sản phẩm";
@@ -1422,6 +1436,7 @@
       $("admRole").value = "mfg";
       $("admTag").value = "NSX";
       $("admFormat").value = "DDMMYY";
+      $("admBottle").value = "";
       $("admCarton").value = "";
       $("admBarcode").value = "";
       $("btnAddProd").textContent = "Thêm sản phẩm vào danh sách";
@@ -1572,6 +1587,7 @@
       const role = $("admRole").value;
       const tag = $("admTag").value;
       const format = $("admFormat").value;
+      const bottle = $("admBottle").value.trim();
       const carton = $("admCarton").value.trim();
       const barcode = $("admBarcode").value.trim().replace(/\D/g, "");
       const msg = $("admMsg");
@@ -1590,6 +1606,7 @@
         format,
         hsdTag: role === "mfg" ? "HSD" : "",
         hsdFormat: role === "mfg" ? format : "",
+        bottle,
         carton,
         barcode
       });
